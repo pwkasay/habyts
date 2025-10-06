@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weekly Pulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-week-start="{{ current_week }}" data-today="{{ today.isoformat() }}">
+    <h1>Weekly Pulse</h1>
+    <p class="subtitle">Track anchor habits, not everything. 70% is the target.</p>
+
+    <div class="week-nav">
+        <div class="nav-controls">
+            <button id="prevWeek" class="nav-btn" data-week="{{ prev_week }}">← Prev</button>
+            <div class="week-display">
+                <input type="date" id="weekPicker" value="{{ current_week }}" title="Jump to week">
+                <span class="week-range">{{ dates[0].strftime('%b %d') }} - {{ dates[-1].strftime('%b %d, %Y') }}</span>
+            </div>
+            <button id="nextWeek" class="nav-btn" data-week="{{ next_week }}">Next →</button>
+        </div>
+        <div class="completion-info">
+            <div class="completion-summary">{{ completion_pct }}% complete</div>
+            <div class="target-line">Target: 70% | {{ completed }}/{{ total }} habit-days</div>
+        </div>
+    </div>
+
+    <div class="habit-grid">
+        <div class="grid-header">
+            <div>Habit (Implementation Intention)</div>
+            {% for date in dates %}
+            <div class="day-header {% if date == today %}today{% endif %}">
+                {{ date.strftime('%a') }}<br>
+                <small>{{ date.strftime('%m/%d') }}</small>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% for habit in habits %}
+        <div class="habit-row">
+            <div>
+                <div class="habit-name">{{ habit.name }}</div>
+                <div class="implementation">{{ habit.implementation_intention }}</div>
+            </div>
+            {% for date in dates %}
+            <div class="completion-cell">
+                <div class="percentage-buttons" data-habit="{{ habit.id }}" data-date="{{ date }}">
+                    {% set pct = completions.get((date.isoformat(), habit.id), 0) %}
+                    <button class="pct-btn {% if pct == 0 %}active{% endif %}" data-pct="0">0</button>
+                    <button class="pct-btn {% if pct == 50 %}active{% endif %}" data-pct="50">50</button>
+                    <button class="pct-btn {% if pct == 100 %}active{% endif %}" data-pct="100">✓</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="energy-section">
+        <h2>Energy Audit (Sunday & Friday)</h2>
+        <div class="energy-grid">
+            {% for dimension in ['physical', 'emotional', 'mental', 'spiritual'] %}
+            <div class="energy-item">
+                <label>{{ dimension.capitalize() }}</label>
+                <div class="energy-slider" data-dimension="{{ dimension }}">
+                    {% set value = energy.get(dimension, 0) %}
+                    {% for i in range(1, 11) %}
+                    <button class="energy-btn {% if value == i %}active{% endif %}" data-value="{{ i }}">{{ i }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="reflection-section">
+        <h2>Friday Reflection</h2>
+        <div class="reflection-item">
+            <label>What gave me energy this week?</label>
+            <textarea id="energy-gave" placeholder="Wins, moments of flow, connections...">{{ reflection.energy_gave or '' }}</textarea>
+        </div>
+        <div class="reflection-item">
+            <label>What drained me?</label>
+            <textarea id="energy-drained" placeholder="Stressors, friction points...">{{ reflection.energy_drained or '' }}</textarea>
+        </div>
+        <div class="reflection-item">
+            <label>What adjusts for next week?</label>
+            <textarea id="adjust-next" placeholder="One or two changes...">{{ reflection.adjust_next or '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="save-indicator" id="saveIndicator">Saved</div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
